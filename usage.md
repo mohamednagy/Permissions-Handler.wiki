@@ -1,8 +1,8 @@
 ## Usage
 
 ### With routes
-add  `PermissionsHandler\PermissionsHandlerMiddleware::class` to your route group or to your `kernel`
-
+#### `PermissionsHandler\Middleware\MethodMiddleware::class`
+This middleware will check for annotations written for your methods and check the permisions and roles assigned to this method, register this middleware into your kernel or where you need.
 ```
 /**
 * @PermissoinsHandler\Permissoins({"add-users"})
@@ -20,6 +20,19 @@ function delete(Request $request){
 
 ```
 `Permissions` and `Roles` accepts array of permissions and roles in format `{"add-users", "view-users"}` and {"super-admin", "admin"} respectively.
+
+
+#### `PermissionsHandler\Middleware\RouteMiddleware::class`
+This middleware used to handle permissions and roles for specific route or group.
+
+```
+Route::group(['prefix' => '/home', 'middleware' => \PermissionsHandler\Middleware\RouteMiddleware::class.':permissions@add-user,roles@admin'], function () {
+    Route::resource('/', 'HomeController');
+});
+```
+The middleware accepts two parameters `permissions` and `roles` you can set both or on of them as you need, 
+the middleware will handle both. 
+If you need to pass more than permission or role you can add them will the following format `permission@add-user;edit-user,roles@admin;user`
 
 ### Blade Directives
 `PermissionsHandler` comes with some useful blade directives
