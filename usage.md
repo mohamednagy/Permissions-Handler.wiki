@@ -38,13 +38,13 @@ If you need to pass more than permission or role you can add them will the follo
 `PermissionsHandler` comes with some useful blade directives
 
 ```
-@canDo(['edit-user'])
+@canDo('edit-user')
   current authenticated user has edit-user permission
 @endcanDo
 
-@hasPermissions(['delete-users'])
+@hasPermission('delete-users')
    current authenticated user has edit-user permission
-@endhasRole
+@endhasPermission
 
 @hasRole('admin')
  current authenticated user has admin role
