@@ -61,14 +61,22 @@ $hasRole = auth()->user()->hasRole('admin');
 ```
 
 ### Artisan commands
-`php artisan permissions:add --role=admin --permission=add-useres`
+* Add permission
 
-Adding if not exists and assigning a permission to specific role, Both role and permission option is required.
+`php artisan permissions:add --permission=add-users`
 
-`php artisan permissions:assign` --role=admin --user-id=5`
+* Add Role
 
-Adding if not exists a role to specific user
+`php artisan permissions:add --role=admin`
 
-`php artisan permissions:php artisan permissions:clear-cached-annotations`
+* Assign permission to role
 
-Clear the cached annotations for the whole app
+`php artisan permissions:assign --role=admin --permission=add-users
+
+* Assign role to user
+
+`php artisan permissions:assign --role=admin --user-id=5`
+
+* Clear cached annoations
+
+`php artisan permissions:clear-cached-annotations`
