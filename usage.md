@@ -68,3 +68,7 @@ Adding if not exists and assigning a permission to specific role, Both role and 
 `php artisan permissions:assign` --role=admin --user-id=5`
 
 Adding if not exists a role to specific user
+
+`php artisan permissions:php artisan permissions:clear-cached-annotations`
+
+Clear the cached annotations for the whole app
