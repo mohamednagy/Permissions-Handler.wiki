@@ -47,8 +47,7 @@ require the package
      */
      $app->register(PermissionsHandler\Facades\PermissionsHandlerFacade::class);
 
-
-     Install larasupport package for vendor:publish command:
+  Install larasupport package for vendor:publish command:
 
        https://github.com/irazasyed/larasupport
 
