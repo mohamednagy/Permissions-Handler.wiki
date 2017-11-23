@@ -22,12 +22,19 @@ require the package
 # Lumen
   
    In your bootstrap/app.php, make sure you've un-commented
+
      $app->withFacades();
+
    Then, register you class alias and check if it already exists (else your tests will break):
+
     if (!class_exists('PermissionsHandlerFacade')) {
       class_alias('PermissionsHandler\Facades\PermissionsHandlerFacade::class', 'PermissionsHandler');
     }
+
+
     To register your ServiceProvider, check your bootstrap/app.php:
+
+
      /*
      |--------------------------------------------------------------------------
      | Register Service Providers
@@ -39,6 +46,8 @@ require the package
      |
      */
      $app->register(PermissionsHandler\Facades\PermissionsHandlerFacade::class);
+
+
 
 Publish the package configurations
 
