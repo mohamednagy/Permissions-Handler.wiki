@@ -52,17 +52,36 @@ as you see `key` is the attribute that we search by. by default the `attribute` 
 
 
 
-#### `PermissionsHandler\Middleware\RouteMiddleware::class`
-This middleware used to handle permissions and roles for specific route or group.
+#### **RouteMiddleware**
+This middleware used to handle permissions and roles for specific groups.<br>
+register the route into the kernel.php 
+```
+protected $routeMiddleware = [
+    'routes' => PermissionsHandler\Middleware\RouteMiddleware::class
+]
+```
+
+then you can use it as the following:
 
 ```
-Route::group(['prefix' => '/home', 'middleware' => \PermissionsHandler\Middleware\RouteMiddleware::class.':permissions@add-user,roles@admin'], function () {
-    Route::resource('/', 'HomeController');
+// permissions
+Route::group(['middleware' => ['routes:permissions@add-user]], function () {
+    //
+});
+
+// roles
+Route::group(['middleware' => ['routes:roles@admin]], function () {
+    //
+});
+
+// both permissions and roles
+Route::group(['middleware' => ['routes:permissions@add-user,roles@admin]], function () {
+    //
 });
 ```
 The middleware accepts two parameters `permissions` and `roles` you can set both or on of them as you need, 
 the middleware will handle both. 
-If you need to pass more than permission or role you can add them will the following format `permission@add-user;edit-user,roles@admin;user`
+If you need to pass more than permission or role you can add them with the following format `permission@add-user;edit-user,roles@admin;user`
 
 ### Blade Directives
 `PermissionsHandler` comes with some useful blade directives
@@ -82,31 +101,84 @@ If you need to pass more than permission or role you can add them will the follo
 ```
 
 ### Within your code
-
+* **User**
 ```
+/**
+* accepts string
+*/
 $canDo = auth()->user()->canDo('add-users');
-$hasPermissin = auth()->user()->hasPermissions('add-users');
+```
+```
+/**
+ * accepts string or array of strings
+ */
+$hasPermissin = auth()->user()->hasPermission('add-users'); 
+```
+```
+/**
+ * accepts string or array of strings
+ */
 $hasRole = auth()->user()->hasRole('admin');
+```
+```
+/** 
+ * accepts model or array of models
+ */
+$adminRole = Role::whereName('admin')->first();
+auth()->user()->assignRole($adminRole);
+```
+```
+/** 
+ * accepts model or array of models
+ */
+$adminRole = Role::whereName('admin')->first();
+auth()->user()->unAssignRole($adminRole);
+```
+```
+/**
+ * remove all the assigned roles
+ */
+auth()->user()->unAssignAllRoles();
+```
 
+* **Role**
+```
+/** 
+ * accepts string or model
+ */
+$role->hasPermission('perm1');
+```
+```
+/**
+ * accepts model or array of models
+ */
+$role->assignPermission(Permission::find(1));
+```
+```
+/**
+ * accepts model or array of models
+ */
+$role->unAssignPermission(Permission::find(1));
+```
+```
+/**
+ * unassign all permissions
+ */
+$role->unAssignAllPermissions();
 ```
 
 ### Artisan commands
-* Add permission
-
+* Add permission <br>
 `php artisan permissions:add --permission=add-users`
 
-* Add Role
-
+* Add Role <br>
 `php artisan permissions:add --role=admin`
 
-* Assign permission to role
+* Assign permission to role <br>
+`php artisan permissions:assign --role=admin --permission=add-users`
 
-`php artisan permissions:assign --role=admin --permission=add-users
-
-* Assign role to user
-
+* Assign role to user <br>
 `php artisan permissions:assign --role=admin --user-id=5`
 
-* Clear cached annoations
-
+* Clear cached annoations <br>
 `php artisan permissions:clear-cached-annotations`
