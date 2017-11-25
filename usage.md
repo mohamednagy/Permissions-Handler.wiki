@@ -1,25 +1,55 @@
 ## Usage
 
-### With routes
-#### `PermissionsHandler\Middleware\MethodMiddleware::class`
-This middleware will check for annotations written for your methods and check the permisions and roles assigned to this method, register this middleware into your kernel or where you need.
+### With routes and methods
+Permissions Handler comes with two middlewares `MethodMiddleware` and `RouteMiddleware`
+#### **MethodMiddleware**
+This middleware will check for annotations written for your methods and check the permisions and roles assigned to this method, register this middleware into your `kernel.php` under `$middleware` to use it globaly over your system or `middlewareGroups` to use over groups or register it anywhere else according to you needs.
 ```
 /**
-* @PermissoinsHandler\Permissoins({"add-users"})
+* @Permissions({"add-posts"})
 */
 function store(Request $request){
     // your code here
 }
 
 /**
-* @PermissoinsHandler\Role({"admin"})
+* @Roles({"admin"})
 */
 function delete(Request $request){
     // your code here
 }
 
+ 
+/**
+* @Owns(relation="posts", attribute="id")
+*/
+function update(Request $request){
+    // your code here
+}
+
 ```
-`Permissions` and `Roles` accepts array of permissions and roles in format `{"add-users", "view-users"}` and {"super-admin", "admin"} respectively.
+`Permissions` and `Roles` accepts array of permissions and roles in format `{"add-users", "view-users"}` and `{"super-admin", "admin"}` respectively. <br>
+
+You can pass extra optional parameter `requireAll=true` (default is *false*) to enforce the user to has all the permissions and roles to be able to access the method, for example
+```
+/**
+* @Permissions({"add-posts", "edit-posts"}, requireAll=true)
+*/
+function store(Request $request){
+    // your code here
+}
+```
+
+`Owns` annotation dives more deeper, its used to ensure that the user owns a specific resource, for example, only the post owner can edit the post, so you need to ensure that the user own the post via a relation.<br>
+**Paramters** <br>
+* relation (required)<br>
+the eloquent relation
+* attribute (required) <br>
+the request paramter which PermissionsHandler get its value from the request, for example `attribute="id"` then PermissionsHandler will search for parameter "id" in the request `$request->id`.
+* key (optional) <br>
+```$user->{$this->relation}->contains($this->key, $request->{$this->attribute});``` <br>
+as you see `key` is the attribute that we search by. by default the `attribute` paramter is the `key` paramters unless you decide something else then you have to deine your `attribute` and `key` parameter.
+
 
 
 #### `PermissionsHandler\Middleware\RouteMiddleware::class`
