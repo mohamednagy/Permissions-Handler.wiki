@@ -45,7 +45,7 @@ require the package
      | totally optional, so you are not required to uncomment this line.
      |
      */
-     $app->register(PermissionsHandler\Facades\PermissionsHandlerFacade::class);
+     $app->register(PermissionsHandler\PermissionsHandlerServiceProvider::class);
 
   Install larasupport package for vendor:publish command:
 
