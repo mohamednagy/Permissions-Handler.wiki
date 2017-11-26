@@ -47,14 +47,10 @@ require the package
      */
      $app->register(PermissionsHandler\PermissionsHandlerServiceProvider::class);
 
-  Install larasupport package for vendor:publish command:
-
-       https://github.com/irazasyed/larasupport
-
 
 Publish the package configurations
 
-    php artisan vendor:publish --provider=PermissionsHandler\PermissionsHandlerServiceProvider
+    php artisan vendor:publish --tag=PermissionsHandler
 
 This will generate *tables migrations* and *config/permissionsHandler.php*.
 
