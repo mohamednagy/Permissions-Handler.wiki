@@ -1,7 +1,7 @@
 ## Usage
 
 ### With routes and methods
-Permissions Handler comes with two middlewares `MethodMiddleware` and `RouteMiddleware`
+Permissions Handler comes with three middlewares `MethodMiddleware`, `PermissionMiddleware` and `RoleMiddleware`
 #### **MethodMiddleware**
 This middleware will check for annotations written for your methods and check the permisions and roles assigned to this method, register this middleware into your `kernel.php` under `$middleware` to use it globaly over your system or `middlewareGroups` to use over groups or register it anywhere else according to you needs.
 ```
@@ -52,12 +52,12 @@ as you see `key` is the attribute that we search by. by default the `attribute` 
 
 
 
-#### **RouteMiddleware**
-This middleware used to handle permissions and roles for specific groups.<br>
+#### **PermissionMiddleware**
+This middleware used to handle the permissions for specific groups or routes.<br>
 register the route into the kernel.php 
 ```
 protected $routeMiddleware = [
-    'routes' => PermissionsHandler\Middleware\RouteMiddleware::class
+    'permissions' => PermissionsHandler\Middleware\PermissionMiddleware::class
 ]
 ```
 
@@ -65,23 +65,18 @@ then you can use it as the following:
 
 ```
 // permissions
-Route::group(['middleware' => ['routes:permissions@add-user]], function () {
-    //
-});
-
-// roles
-Route::group(['middleware' => ['routes:roles@admin]], function () {
-    //
-});
-
-// both permissions and roles
-Route::group(['middleware' => ['routes:permissions@add-user,roles@admin]], function () {
+Route::group(['middleware' => ['permissions:add-user']], function () {
     //
 });
 ```
-The middleware accepts two parameters `permissions` and `roles` you can set both or on of them as you need, 
-the middleware will handle both. 
-If you need to pass more than permission or role you can add them with the following format `permission@add-user;edit-user,roles@admin;user`
+If you need to pass more than one permission, you can pass them with the following format `add-user|edit-user`. <br>
+The middleware accepts additional boolean parameter `$requireAll`, it validates that the user must has all the permissions in the first parameter, default is `false`.
+
+
+#### **RoleMiddleware**
+This middleware used to handle the roles for specific groups or routes.<br>
+It's working the same as `PermissionsMiddleware`
+
 
 ### Blade Directives
 `PermissionsHandler` comes with some useful blade directives
@@ -91,11 +86,11 @@ If you need to pass more than permission or role you can add them with the follo
   current authenticated user has edit-user permission
 @endcanDo
 
-@hasPermission('delete-users')
+@hasPermission('delete-users') // @hasPermission(['edit-users', 'view-users']) or @hasPermission(['edit-users', 'view-users'], true)
    current authenticated user has edit-user permission
 @endhasPermission
 
-@hasRole('admin')
+@hasRole('admin') // @hasRole(['edit-users', 'view-users']) or @hasRole(['edit-users', 'view-users'], true)
  current authenticated user has admin role
 @endhasRole
 ```
@@ -106,39 +101,40 @@ If you need to pass more than permission or role you can add them with the follo
 /**
 * accepts string
 */
-$canDo = auth()->user()->canDo('add-users');
+$canDo = $user->canDo('add-users');
 ```
 ```
-/**
- * accepts string or array of strings
- */
-$hasPermissin = auth()->user()->hasPermission('add-users'); 
+$hasPermission = $user->hasPermission('add-users'); 
+// or has one of any permission
+$hasPermission = $user->hasPermission(['add-users', 'view-users]);
+// or has all the permissions
+$hasPermission = $user->hasPermission(['add-users', 'view-users], true);
 ```
 ```
-/**
- * accepts string or array of strings
- */
-$hasRole = auth()->user()->hasRole('admin');
-```
-```
-/** 
- * accepts model or array of models
- */
-$adminRole = Role::whereName('admin')->first();
-auth()->user()->assignRole($adminRole);
+$hasRole = $user->hasRole('admin');
+// or has one of any role
+$hasRole = $user->hasRole(['user', 'admin]);
+// or has all the roles
+$hasRole = $user->hasRole(['user', 'admin], true);
 ```
 ```
 /** 
- * accepts model or array of models
+ * accepts model or collection
+ */
+$user->assignRole(Role::whereName('admin')->first());
+```
+```
+/** 
+ * accepts model or collection
  */
 $adminRole = Role::whereName('admin')->first();
-auth()->user()->unAssignRole($adminRole);
+$user->unAssignRole($adminRole);
 ```
 ```
 /**
  * remove all the assigned roles
  */
-auth()->user()->unAssignAllRoles();
+$user->unAssignAllRoles();
 ```
 
 * **Role**
@@ -150,13 +146,13 @@ $role->hasPermission('perm1');
 ```
 ```
 /**
- * accepts model or array of models
+ * accepts model or collection
  */
 $role->assignPermission(Permission::find(1));
 ```
 ```
 /**
- * accepts model or array of models
+ * accepts model or collection
  */
 $role->unAssignPermission(Permission::find(1));
 ```
