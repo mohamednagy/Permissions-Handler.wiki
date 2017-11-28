@@ -86,13 +86,13 @@ It's working the same as `PermissionsMiddleware`
   current authenticated user has edit-user permission
 @endcanDo
 
-@hasPermission('delete-users') // @hasPermission(['edit-users', 'view-users']) or @hasPermission(['edit-users', 'view-users'], true)
+@permission('delete-users') // @permission(['edit-users', 'view-users']) or @permission(['edit-users', 'view-users'], true)
    current authenticated user has edit-user permission
-@endhasPermission
+@endpermission
 
-@hasRole('admin') // @hasRole(['edit-users', 'view-users']) or @hasRole(['edit-users', 'view-users'], true)
+@role('admin') // @role(['edit-users', 'view-users']) or rRole(['edit-users', 'view-users'], true)
  current authenticated user has admin role
-@endhasRole
+@endrole
 ```
 
 ### Within your code
