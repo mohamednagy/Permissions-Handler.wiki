@@ -1,7 +1,32 @@
 ## Config
 After publishing the package files you find a file called `permissionsHandler.php` under config directory
 
-#### `'user' => \App\User::class`
+#### `'tables' => `
+```
+[
+    /*
+     * roles table
+     */
+    'roles' => 'roles',
+
+    /*
+     * permissions table
+     */
+
+    'permissions' => 'permissions',
+
+    /*
+     * the many to many (or pivot table) relation between roles table and your users table
+     */
+    'role_user' => 'role_user',
+
+    /*
+     * the many to many (or pivot table) relation between permissions table and your roles table
+     */
+    'permission_role' => 'permission_role',
+
+  ]
+```
 
 user model which permissionsHandler will play with
 
@@ -25,7 +50,7 @@ Aggressive Mode define the attitude of PermissionsHandler
 
 #### `'excludedRoutes' => ['login', 'register']`
 
-exlude routes paths from PermissionsHandler hands
+exlude routes paths from PermissionsHandler hands, PermissionsHandler also support wilcards in the excludedRoutes, for exmaple you can use something like `/home/*`.
 
 
 
@@ -37,4 +62,16 @@ Database cache expiration time in minutes
 
 #### `seeder` => true
 
-Allow to save the created permissions, roles and role-permission to files to be seeded using artisan command
+Allow to save the created permissions, roles and role-permission to files to be seeded using artisan command.
+please add the following to your `config/filesystems.php` disks:
+```
+'disks' => [
+    .
+    .
+    .
+    'permissions' => [
+        'driver' => 'local',
+        'root' => base_path().'/database/seeds/permissions-handler'),
+    ]
+]
+```
