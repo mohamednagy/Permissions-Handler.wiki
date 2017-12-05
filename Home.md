@@ -24,24 +24,24 @@ use PermissionsHandler\Permissions;
 .
 
 /**
-* @Permissions({"add-posts"})
-*/
-function store(Request $request){
+ * @Permissions({"add-posts"})
+ */
+function store(Request $request) {
     // your code here
 }
 
 /**
-* @Roles({"admin"})
-*/
-function delete(Request $request){
+ * @Roles({"admin"})
+ */
+function delete(Request $request) {
     // your code here
 }
 
  
 /**
-* @Owns(relation="posts", attribute="id")
-*/
-function update(Request $request){
+ * @Owns(relation="posts", parameter="id")
+ */
+function update(Request $request) {
     // your code here
 }
 
@@ -50,7 +50,7 @@ function update(Request $request){
 As the above example, Permissions Handler comes with three types of annotations.
  * `Permissions({"perm1"})`: <br> only users that have *perm1* permission can access this method
  * `Roles({"role1"})`: <br> only users that have *role1* role can access this method
- * `Owns(relation="posts", attribute="id")`: <br> for example, if you are the owner of the post then only you whose can edit this post. `Owns` will ensure that, just pass the relation and the attribute which *PermissionsHandler* will get the value from the *Request* accordingly.
+ * `Owns(relation="posts", parameter="id")`: <br> for example, if you are the owner of the post then only you whose can edit this post. `Owns` will ensure that, just pass the relation and the parameter which *PermissionsHandler* will get the value from the *Request* accordingly.
 
  Check the [usage](https://github.com/mohamednagy/Permissions-Handler/wiki/usage) section for more features and details
 
@@ -60,6 +60,12 @@ As the above example, Permissions Handler comes with three types of annotations.
  Permissions Handler uses the cache driver that configured in your `cache.php` file for caching user permissions, roles for configurable time.
  * **Annotation Cache**: <br>
  Because of parsing the files against the annotations is costy; permission Hander caches the parsed annotations to avoid parsing it again. by default this features is disabled in the development environment and enabled in the production. 
+
+### [Gate](https://laravel.com/docs/5.5/authorization#gates) Integration
+PermissionsHandler register users permissions into the `Gate`, so you can easly use laravel built in `can` method.
+
+### Guard Support
+PermissionsHandler doesn't depend on a specific model or guard, you can use whatever models or guards you need, PermissionsHandler will handle all.
 
 ### Seeder
 If you enabled the `seeder` option from the `config/permissionsHandler.php` file then Permissions Handler will save each created permission, role and role-permissions to fils to be able to seed it again in later time or share them with others.
