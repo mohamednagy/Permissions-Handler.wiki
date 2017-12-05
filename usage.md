@@ -21,7 +21,7 @@ function delete(Request $request){
 
  
 /**
-* @Owns(relation="posts", attribute="id")
+* @Owns(relation="posts", parameter="id")
 */
 function update(Request $request){
     // your code here
@@ -44,11 +44,11 @@ function store(Request $request){
 **Paramters** <br>
 * relation (required)<br>
 the eloquent relation
-* attribute (required) <br>
-the request paramter which PermissionsHandler get its value from the request, for example `attribute="id"` then PermissionsHandler will search for parameter "id" in the request `$request->id`.
+* parameter (required) <br>
+the request paramter which PermissionsHandler get its value from the request, for example `parameter="id"` then PermissionsHandler will search for parameter "id" in the request `$request->id`.
 * key (optional) <br>
 ```$user->{$this->relation}->contains($this->key, $request->{$this->attribute});``` <br>
-as you see `key` is the attribute that we search by. by default the `attribute` paramter is the `key` paramters unless you decide something else then you have to deine your `attribute` and `key` parameter.
+as you see `key` is the attribute that we search by. by default the `parameter` paramter is the `key` paramters unless you decide something else then you have to deine your `parameter` and `key` parameter.
 
 
 
@@ -80,35 +80,52 @@ It's working the same as `PermissionsMiddleware`
 
 ### Blade Directives
 `PermissionsHandler` comes with some useful blade directives
+ * **`@can`**
+Due to the integration with the built-in laravel Gate, so you can simply use the `can` directive as the following
+`can` ensures that the logged in user has a specific permission<br>
+examples:
+`@can('edit-users`)
 
-```
-@canDo('edit-user')
-  current authenticated user has edit-user permission
-@endcanDo
+* **`@permission`**
+  `@permissions` directive ensures that that authenticated user as a permission or a set of permissions
+examples:
+`@permission('delete-users')`<br>
+or <br>
+`@permission($permissionModel)` <br>
+or <br>
+`@permission($collectionoOfPermissions)` <br>
+or <br>
+`@permission(['edit-users', 'delete-users'])` <br>
+`@permission` directive accepts second paramter `requireAll=false|true` when this parameter is false that means the user should has at least one permission not nessissary all, with `true` then he should has all the permissions passed in the first arguments.
 
-@permission('delete-users') // @permission(['edit-users', 'view-users']) or @permission(['edit-users', 'view-users'], true)
-   current authenticated user has edit-user permission
-@endpermission
+* **`@role`**
+  `@role` directive ensures that that authenticated user as a role or a set of roles
+examples:
+`@role('user')`<br>
+or <br>
+`@role($roleModel)` <br>
+or <br>
+`@role($collectionoOfRoles)` <br>
+or <br>
+`@role(['admin', 'super-admin'])` <br>
+`@role` directive accepts second paramter `requireAll=false|true` when this parameter is false that means the user should has at least one role not nessissary all, with `true` then he should has all the roles passed in the first arguments.
 
-@role('admin') // @role(['edit-users', 'view-users']) or rRole(['edit-users', 'view-users'], true)
- current authenticated user has admin role
-@endrole
-```
 
 ### Within your code
-* **User**
-```
-/**
-* accepts string
-*/
-$canDo = $user->canDo('add-users');
-```
+##### **User**
+  * **check for permission**
 ```
 $hasPermission = $user->hasPermission('add-users'); 
-// or has one of any permission
-$hasPermission = $user->hasPermission(['add-users', 'view-users]);
+// or
+$hasPermission = $user->hasPermission(['add-users', 'view-users]); // default requireAll is false
 // or has all the permissions
 $hasPermission = $user->hasPermission(['add-users', 'view-users], true);
+// or
+$hasPermission = $user->hasPermission($permissionModel);
+// or
+$hasPermission = $user->hasPermission($collectionOfPermissionModel); // default requireAll is false
+// or
+$hasPermission = $user->hasPermission($collectionOfPermissionModel, true);
 ```
 ```
 $hasRole = $user->hasRole('admin');
