@@ -208,7 +208,7 @@ $role->revokePermission($permissionsCollection); // as a Collection
 `php artisan permissions:assign --role=admin --user-id=5`
 
 * Clear cached annoations <br>
-`php artisan permissions:clear-cache ---annotations`
+`php artisan permissions:clear-cache --annotations`
 
 * Clear cached database <br>
-`php artisan permissions:clear-cache ---db`
+`php artisan permissions:clear-cache --db`
